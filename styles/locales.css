@@ -45,6 +45,7 @@
 .design-roles dd { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }
 
 .splash-curtain.is-cold-boot .splash-hud-chrome:focus-within { opacity: 1; }
+.splash-curtain.is-cold-boot .splash-hud-chrome.splash-name-portal { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .splash-curtain.is-cold-boot .splash-hud-chrome { opacity: 1; }
@@ -88,6 +89,15 @@
   min-width: 0;
   transform: none;
   pointer-events: auto;
+}
+
+.splash-lower-hud .splash-name-portal { max-inline-size: 100%; }
+
+.portal-summary {
+  max-inline-size: 16rem;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
 .splash-lower-hud .splash-caste-bar {
@@ -147,7 +157,10 @@
 
 @media (max-width: 560px) {
   .splash-curtain { --floor-clearance: 128px; }
-  .portal-title { font-size: 36px; }
+  .splash-lower-hud .splash-name-portal { max-inline-size: clamp(140px, calc(46vw - 12px), 178px); }
+  .portal-title-row { flex-wrap: wrap; gap: 6px; }
+  .portal-title { font-size: clamp(29px, 8vw, 36px); }
+  .portal-highlight-block { padding: 4px 6px; font-size: 9px; }
   .splash-lower-hud .splash-caste-bar,
   .splash-lower-hud .splash-controls {
     flex-wrap: wrap;

@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles/fonts.css" />
   <link rel="stylesheet" href="styles/tokens.css" />
   <link rel="stylesheet" href="styles/main.css?v=3" />
-  <link rel="stylesheet" href="styles/locales.css?v=6" />
+  <link rel="stylesheet" href="styles/locales.css?v=7" />
   <link rel="icon" href="assets/codant-mark.png" type="image/png" />
   <link rel="alternate" hreflang="zh-CN" href="./" />
   <link rel="alternate" hreflang="en" href="en/" />
@@ -56,7 +56,7 @@
        OPENING FULLSCREEN PHYSICAL PIXEL ANT MACHINE-SHOP CURTAIN
        Click the project name to open the overview
        ==================================================================== -->
-  <section id="splash-curtain" class="splash-curtain is-cold-boot" aria-label="蚁群机械加工厂动画演示">
+  <section id="splash-curtain" class="splash-curtain is-cold-boot" aria-label="Codant 编码工作场景演示">
     <div class="splash-canvas-layer">
       <canvas id="hero-factory-canvas"></canvas>
 
@@ -69,13 +69,15 @@
 
       <div class="splash-lower-hud">
         <!-- Click to open the project overview. -->
-        <button id="splash-enter-btn" type="button" class="splash-name-portal splash-hud-chrome">
-          <span class="portal-eyebrow">蚁群工厂</span>
+        <button id="splash-enter-btn" type="button" class="splash-name-portal splash-hud-chrome"
+          aria-labelledby="splash-portal-cue" aria-describedby="splash-portal-summary">
+          <span class="portal-eyebrow">编码工作场景演示</span>
           <span class="portal-title-row">
             <span class="portal-title">码蚁</span>
             <span class="portal-highlight-block">CODANT</span>
           </span>
-          <span class="portal-cue">进入项目概览 →</span>
+          <span class="portal-summary" id="splash-portal-summary">蚁群从中央看板认领任务，分工调查、改动、审查与检查。</span>
+          <span class="portal-cue" id="splash-portal-cue">进入项目概览 →</span>
         </button>
 
         <!-- Locate each caste and the hunt formation within the animation. -->
