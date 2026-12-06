@@ -1,0 +1,12 @@
+{
+  "name": "codant-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-site.mjs && vitepress build docs",
+    "preview": "vite preview --outDir _site --host 127.0.0.1 --port 8098 --strictPort"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4"
+  }
+}

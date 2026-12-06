@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codant 码蚁 — 群体编码智能体</title>
+  <meta name="description" content="Codant 码蚁是自研的本地编码智能体 harness。蚁群通过共享任务卡、信息素调度和认领租约协作，交付过程可在终端追查。" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/main.css?v=3" />
+  <link rel="stylesheet" href="styles/locales.css?v=6" />
+  <link rel="icon" href="assets/codant-mark.png" type="image/png" />
+  <link rel="alternate" hreflang="zh-CN" href="./" />
+  <link rel="alternate" hreflang="en" href="en/" />
+</head>
+<body class="is-splash-open">
+
+  <!-- ====================================================================
+       OFFICIAL TOP NAVIGATION
+       ==================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="header-brand-btn" type="button" class="brand-trigger" title="点击进入正式项目概览">
+          <span class="brand-badge-box">
+            <canvas id="brand-mascot-canvas" width="56" height="40"></canvas>
+          </span>
+          <span class="brand-name">Codant</span>
+        </button>
+        <span class="brand-ver">v0.0.1</span>
+      </div>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button type="button" class="nav-item" data-page="design">设计构想 <span class="nav-kbd">G</span></button>
+        <a class="nav-item" id="docs-nav-link" href="docs/">文档 <span class="nav-kbd">D</span></a>
+        <button type="button" class="nav-item" data-page="community">社群 <span class="nav-kbd">C</span></button>
+      </nav>
+
+      <div class="header-right">
+        <a class="btn-ghost github-repo-link" href="https://github.com/devnomad-byte/codant"
+          aria-label="Codant GitHub 源码仓库" title="Codant GitHub 源码仓库" data-github-repo="codant">
+          <svg width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/github-mark.svg#github-mark"></use></svg>
+          <span data-github-star-count hidden></span>
+        </a>
+        <a class="btn-ghost locale-switch" href="en/" lang="en" hreflang="en" data-language-switch>English</a>
+        <button id="btn-toggle-splash" type="button" class="btn-ghost is-live-active" aria-controls="splash-curtain" aria-pressed="true" title="切换蚁群机械加工厂实景">
+          <span class="live-dot"></span>实景
+        </button>
+        <button id="btn-header-cli" type="button" class="btn-solid-yellow btn-header-install" aria-controls="cli-modal" aria-expanded="false">安装 CLI →</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       OPENING FULLSCREEN PHYSICAL PIXEL ANT MACHINE-SHOP CURTAIN
+       Click the project name to open the overview
+       ==================================================================== -->
+  <section id="splash-curtain" class="splash-curtain is-cold-boot" aria-label="蚁群机械加工厂动画演示">
+    <div class="splash-canvas-layer">
+      <canvas id="hero-factory-canvas"></canvas>
+
+      <div class="splash-telemetry splash-hud-chrome">
+        <span id="splash-mode" class="splash-status-pill" role="status">BLACKOUT</span>
+        <span>STAGE <b id="splash-tier">OFFLINE</b></span>
+        <span>ANTS <b id="splash-ants">0</b></span>
+        <span>CHECKED <b id="splash-merged">0</b></span>
+      </div>
+
+      <div class="splash-lower-hud">
+        <!-- Click to open the project overview. -->
+        <button id="splash-enter-btn" type="button" class="splash-name-portal splash-hud-chrome">
+          <span class="portal-eyebrow">蚁群工厂</span>
+          <span class="portal-title-row">
+            <span class="portal-title">码蚁</span>
+            <span class="portal-highlight-block">CODANT</span>
+          </span>
+          <span class="portal-cue">进入项目概览 →</span>
+        </button>
+
+        <!-- Locate each caste and the hunt formation within the animation. -->
+        <div id="splash-caste-bar" class="splash-caste-bar splash-hud-chrome" role="toolbar" aria-label="动画中的蚁种与围猎定位">
+          <button type="button" class="caste-chip is-active" data-caste="all">全部</button>
+          <button type="button" class="caste-chip" data-caste="queen" title="蚁后管理智能体的登记、取消与回收"><i class="cc-dot cc-queen"></i>蚁后 <b id="cnt-queen">0</b></button>
+          <button type="button" class="caste-chip" data-caste="scout" title="侦察蚁只读调查仓库并回传线索"><i class="cc-dot cc-scout"></i>侦察 <b id="cnt-scout">0</b></button>
+          <button type="button" class="caste-chip" data-caste="worker" title="工蚁执行获准的改动并交回结果"><i class="cc-dot cc-worker"></i>工蚁 <b id="cnt-worker">0</b></button>
+          <button type="button" class="caste-chip" data-caste="soldier" title="兵蚁独立审查候选差异"><i class="cc-dot cc-soldier"></i>兵蚁 <b id="cnt-soldier">0</b></button>
+          <button type="button" class="caste-chip" data-caste="nurse" title="保育蚁整理可复用的会话记忆"><i class="cc-dot cc-nurse"></i>保育 <b id="cnt-nurse">0</b></button>
+          <button type="button" class="caste-chip" data-caste="army" title="示意多个角色协作处理一个围猎任务"><i class="cc-dot cc-army"></i>围猎 <b id="cnt-army">0</b></button>
+        </div>
+
+        <div class="splash-controls splash-hud-chrome">
+          <button id="btn-splash-replay" type="button" class="splash-micro-btn">↺ 重演苏醒</button>
+          <button id="btn-splash-bug" type="button" class="splash-micro-btn">+ 大任务</button>
+          <button id="btn-splash-hunt" type="button" class="splash-micro-btn">触发围猎</button>
+          <button id="btn-splash-xray" type="button" class="splash-micro-btn">轨迹视图</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       FORMAL OFFICIAL PAGES (Zed × Factory × Lyber Serious Tone)
+       ==================================================================== -->
+  <main class="pages-root" inert>
+
+    <!-- PAGE: OVERVIEW -->
+    <section id="page-overview" class="page-section is-active" data-page-view="overview">
+      <div class="overview-hero">
+        <div class="container">
+          <div class="overview-hero-layout">
+            <div>
+              <span class="overview-kicker">CODANT v0.0.1 · LOCAL CODING AGENTS</span>
+              <h1 class="overview-title" tabindex="-1">
+                让蚁群分工<br />
+                <span class="hl-block">让任务留下证据</span>
+              </h1>
+              <p class="overview-subtitle">
+                Codant 码蚁是我们为群体编码智能体设计的本地执行引擎（harness）。初版把任务认领、信息素派工、隔离执行和可核对的交付串成一条流程，在终端就能运行和追查。这是 Codant 群体协作的最小实现。
+              </p>
+
+              <div class="overview-actions">
+                <a class="btn-solid-yellow" href="docs/guide/quickstart.html">快速开始 →</a>
+                <button type="button" class="btn-outline" data-page="design">浏览设计构想</button>
+                <div class="install-bar">
+                  <code><span>$</span>codant</code>
+                  <button type="button" class="btn-ghost copy-btn" data-copy="codant" aria-label="复制启动命令 codant">COPY</button>
+                </div>
+              </div>
+            </div>
+            <img class="overview-mascot" src="assets/codant-mascot.jpg" width="1254" height="1254"
+              alt="Codant 吉祥物，一只举着代码牌的红橙色蚂蚁" />
+          </div>
+
+          <div class="hero-meta-strip">
+            <div class="hms-item">
+              <span>COORDINATION</span>
+              <strong>任务看板 · 信息素总线</strong>
+            </div>
+            <div class="hms-item">
+              <span>CASTES</span>
+              <strong>蚁后 · 侦察蚁 · 工蚁 · 兵蚁 · 保育蚁</strong>
+            </div>
+            <div class="hms-item">
+              <span>CLIENTS</span>
+              <strong>终端 TUI · VS Code（实验性） · 自建客户端</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pillars-section">
+        <div class="container">
+          <span class="section-kicker">01 // ARCHITECTURE</span>
+          <h2 class="section-h2">蚁群怎样完成一项任务</h2>
+          <p class="section-lead">
+            工蚁在执行中可以提出范围明确的子任务。后台根据任务信号、模型预算、空闲容量和文件占用，决定哪些工作先派发、哪些排队。分工和成果都可以沿同一棵任务树追查。
+            <a class="cc-link" href="docs/guide/hunt-walkthrough.html">跟完一次真实围猎 →</a>
+            <a class="cc-link" href="docs/project/source-code.html">阅读 Codant 源码导读 →</a>
+          </p>
+
+          <div class="pillars-grid">
+            <div class="pillar-cell">
+              <div class="pillar-index">01 / STIGMERGY BUS</div>
+              <h3>在任务看板共享线索</h3>
+              <p>信息素总线是蚁群的共享黑板，记录线索、意图、疑问、告警和成功信号。任务认领后，后台用租约核对执行者和认领代次。</p>
+            </div>
+            <div class="pillar-cell">
+              <div class="pillar-index">02 / CASTE ROLES</div>
+              <h3>五种内置蚁种</h3>
+              <p>蚁后管理智能体生命周期，侦察蚁只读调查，工蚁执行改动，兵蚁审查候选差异，保育蚁整理会话记忆。</p>
+            </div>
+            <div class="pillar-cell">
+              <div class="pillar-index">03 / SWARM HUNT</div>
+              <h3>按范围分工与验收</h3>
+              <p>互不冲突的子任务可在预算和容量允许时并行。改动汇入候选，兵蚁审查差异，后台对同一份候选运行选定检查，再请求写回审批。</p>
+            </div>
+            <div class="pillar-cell">
+              <div class="pillar-index">04 / LOCAL RUNTIME</div>
+              <h3>本地后台保存任务现场</h3>
+              <p>后台维护任务、会话和事件。运行中可以排队新输入或指导当前任务，也可通过终端打开历史、成果和验收记录。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec-preview-section">
+        <div class="container">
+          <span class="section-kicker">02 // TERMINAL &amp; IDE</span>
+          <h2 class="section-h2">多个客户端，共用同一个本地后台</h2>
+          <p class="section-lead">
+            内置 TUI 和实验性的 VS Code 面板可连接同一个后台。自建 TUI 和桌面工具可通过 stdio JSON-RPC 读取任务、订阅事件。官方独立 GUI 待发布。
+          </p>
+
+          <div class="dual-code-grid">
+            <div class="code-window">
+              <div class="code-window-bar">
+                <strong>终端 TUI</strong>
+                <span>CODANT SHELL</span>
+              </div>
+              <pre class="code-pre"><span class="tok-com"># 在自己的项目目录启动</span>
+<span class="tok-key">codant</span>
+
+<span class="tok-com"># 进入终端界面后</span>
+<span class="tok-key">/model setup</span>
+<span class="tok-key">/task</span> <span class="tok-str">找出导入和导出在哪里设置默认编码</span>
+<span class="tok-key">/ants</span>
+<span class="tok-key">/diff</span></pre>
+              <div class="code-window-links">
+                <a class="cc-link" href="docs/guide/terminal.html">终端使用指南 →</a>
+              </div>
+            </div>
+
+            <div class="code-window">
+              <div class="code-window-bar">
+                <strong>VS Code 与本地 API</strong>
+                <span>LOCAL DAEMON</span>
+              </div>
+              <pre class="code-pre"><span class="tok-com"># 为实验性 VS Code 面板开启本机 IDE 桥</span>
+<span class="tok-key">codant serve --ide</span>
+<span class="tok-com"># 在面板中选择命令返回的 IDE 桥记录</span>
+
+<span class="tok-com"># STDIO 客户端连接运行中的后台</span>
+<span class="tok-key">codant bridge</span>
+<span class="tok-com"># 其等价命令为 codant serve --stdio</span></pre>
+              <div class="code-window-links">
+                <a class="cc-link" href="docs/integration/vscode.html">VS Code 接入 →</a>
+                <a class="cc-link" href="docs/integration/observer.html">开发自己的 TUI 或桌面工具 →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: DESIGN -->
+    <section id="page-design" class="page-section" data-page-view="design">
+      <div class="page-header-band">
+        <div class="container">
+          <span class="section-kicker">ARCHITECTURE &amp; SIMULATION</span>
+          <h1 class="page-title" tabindex="-1">设计构想</h1>
+          <p class="page-desc">
+            码蚁从一个问题开始：能不能把蚁群的协作方式用在编码智能体上？我们把蚁种分工、任务认领和信息素黑板做进自研 harness，让调查、修改、审查和记忆能在同一棵任务树上接力。初版跑通了这条主线，后续会继续迭代群体协作。
+          </p>
+          <div class="design-links">
+            <a class="cc-link" href="docs/architecture/design.html">阅读详细设计与创新点 →</a>
+            <a class="cc-link" href="docs/project/source-code.html">阅读 Codant 源码导读 →</a>
+            <a class="cc-link" href="docs/architecture/collaboration.html">了解蚁群通信与记忆 →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="design-block">
+        <div class="container">
+          <span class="section-kicker">01 // STIGMERGY SIMULATION</span>
+          <h2 class="section-h2">去中心化协作与信息素总线</h2>
+          <p class="section-lead">
+            两侧动画演示集中派工与信息素协作。调整衰减或蚁群数量，再模拟节点停止，可以对照两种模型的表现。计数、延迟和衰减滑块是演示参数。
+          </p>
+          <div class="design-notes">
+            <article class="pillar-cell">
+              <h3>让智能体接力</h3>
+              <p>工蚁可提出有范围的子任务，侦察结果和候选改动回到同一棵任务树。其他角色从看板接手。一套本地后台检查容量、模型预算、写入范围和认领租约，终端与 VS Code 查看同一份任务状态。</p>
+            </article>
+            <article class="pillar-cell">
+              <h3>把 ACO 的信息素机制用到任务上</h3>
+              <p>受蚁群优化（ACO）的留痕和反馈启发，Codant 把线索写到任务卡。成功可留下 <code>trail</code>，失败可留下 <code>doubt</code>，影响后续派工。信号到期就退出有效浓度，调度器按阈值和运行条件决定派发。</p>
+              <a class="cc-link" href="docs/architecture/swarm.html#aco-inspiration">了解 ACO 的启发 →</a>
+            </article>
+          </div>
+
+          <div class="lab-frame">
+            <div class="bench-split">
+              <div class="bench-pane">
+                <div class="bench-pane-head">
+                  <div class="bp-title">
+                    <strong>CENTRAL MASTER</strong>
+                    <span id="central-state" class="bp-pill is-bad">QUEUING</span>
+                  </div>
+                  <div class="bp-stats">
+                    <span>MERGED <b id="central-done">0</b></span>
+                    <span>LATENCY <b id="central-latency">140ms</b></span>
+                  </div>
+                </div>
+                <div class="bench-canvas-wrap"><canvas id="canvas-central"></canvas></div>
+              </div>
+
+              <div class="bench-pane">
+                <div class="bench-pane-head">
+                  <div class="bp-title">
+                    <strong>SWARM STIGMERGY</strong>
+                    <span id="swarm-state" class="bp-pill is-good">CONVERGED</span>
+                  </div>
+                  <div class="bp-stats">
+                    <span>MERGED <b id="swarm-done" style="color:var(--signal-teal)">0</b></span>
+                    <span>ENTROPY <b id="swarm-entropy">32%</b></span>
+                  </div>
+                </div>
+                <div class="bench-canvas-wrap"><canvas id="canvas-swarm"></canvas></div>
+              </div>
+            </div>
+
+            <div class="bench-controls">
+              <div class="bench-knobs">
+                <label class="bench-knob">
+                  <span>DECAY <b id="val-decay">0.985</b></span>
+                  <input id="slider-decay" class="knob-slider" type="range" min="0.940" max="0.995" step="0.002" value="0.985" />
+                </label>
+                <label class="bench-knob">
+                  <span>AGENTS <b id="val-agents">14</b></span>
+                  <input id="slider-agents" class="knob-slider" type="range" min="8" max="26" step="2" value="14" />
+                </label>
+              </div>
+              <button id="btn-kill-nodes" type="button" class="btn-danger">模拟 30% 节点中断与中心停机</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="design-block">
+        <div class="container">
+          <span class="section-kicker">02 // CASTES &amp; ROLES</span>
+          <h2 class="section-h2">五种内置蚁种与围猎场景</h2>
+          <p class="section-lead">
+            点选蚁种，查看工作、待机和蓝图姿态。每个角色有自己的职责与工具范围。面板上的评分和日志是演示数据。
+          </p>
+
+          <div class="lab-frame">
+            <div class="castes-grid">
+              <div id="caste-tabs" class="caste-vertical-list" role="tablist"></div>
+
+              <div class="caste-stage-col">
+                <div class="caste-canvas-wrap"><canvas id="caste-inspector-canvas"></canvas></div>
+                <div class="caste-bar">
+                  <div class="caste-bar-group">
+                    <button type="button" class="btn-ghost is-live-active" data-view="work">WORK</button>
+                    <button type="button" class="btn-ghost" data-view="idle">IDLE</button>
+                    <button type="button" class="btn-ghost" data-view="xray">BLUEPRINT</button>
+                  </div>
+                  <button id="btn-pixel-grid" type="button" class="btn-ghost is-live-active">GRID ON</button>
+                </div>
+              </div>
+
+              <div class="caste-spec-col">
+                <div class="spec-top-row">
+                  <span id="spec-code" class="spec-code">WORKER-IO</span>
+                  <span id="spec-badge" class="spec-badge">CORE CARRIER</span>
+                </div>
+                <h3 id="spec-name" class="spec-title">工蚁</h3>
+                <p id="spec-summary" class="spec-summary"></p>
+
+                <div class="spec-kv-pair">
+                  <div><span>RECORD</span><strong id="spec-pheromone">任务卡 · 候选差异</strong></div>
+                  <div><span>ROLE</span><strong id="spec-authority">按授权执行</strong></div>
+                </div>
+
+                <div id="spec-bars" class="spec-bars"></div>
+                <div id="spec-logs" class="spec-terminal"></div>
+              </div>
+            </div>
+          </div>
+          <dl class="design-roles">
+            <div><dt>蚁后</dt><dd>登记、取消并回收实例，管理蚁群的生命周期。</dd></div>
+            <div><dt>侦察蚁</dt><dd>只读定位代码和测试，把发现回传给父任务。</dd></div>
+            <div><dt>工蚁</dt><dd>执行获准的改动，必要时委派范围明确的子任务，交回成果。</dd></div>
+            <div><dt>兵蚁</dt><dd>在独立上下文中审查候选差异，记录结构化审查意见。</dd></div>
+            <div><dt>保育蚁</dt><dd>从已结束的任务和会话中提取、合并可复用的记忆。</dd></div>
+          </dl>
+          <a class="cc-link" href="docs/architecture/castes.html">查看各蚁种的工具与权限 →</a>
+        </div>
+      </div>
+
+      <div class="design-block">
+        <div class="container">
+          <span class="section-kicker">03 // SWARM HUNT SIMULATION</span>
+          <h2 class="section-h2">行军蚁与围猎</h2>
+          <p class="section-lead">
+            「行军蚁」是围猎动画里的协作队形，由现有蚁种组成。实际执行时，互不冲突的子任务可并行，写入范围重叠的兄弟任务会排队，活跃告警会压低并行度。分开的改动汇成候选差异，再由兵蚁审查，后台对同一份候选运行选定检查。
+          </p>
+          <p class="design-links">
+            <a class="cc-link" href="docs/architecture/swarm.html#army-ant-formation">查看围猎怎样调节并行度 →</a>
+            <a class="cc-link" href="docs/architecture/execution.html">从派工读到验收与交付 →</a>
+            <a class="cc-link" href="docs/guide/hunt-walkthrough.html">跟完一次真实围猎 →</a>
+          </p>
+
+          <div class="lab-frame">
+            <div class="hunt-steps" id="hunt-steps">
+              <button type="button" class="hunt-step is-active" data-phase="0"><span class="hs-num">01</span>侦查标定<span class="hs-line"></span></button>
+              <button type="button" class="hunt-step" data-phase="1"><span class="hs-num">02</span>行军合围<span class="hs-line"></span></button>
+              <button type="button" class="hunt-step" data-phase="2"><span class="hs-num">03</span>拆解与保育<span class="hs-line"></span></button>
+              <button type="button" class="hunt-step" data-phase="3"><span class="hs-num">04</span>压印与挥发<span class="hs-line"></span></button>
+            </div>
+
+            <div class="hunt-canvas-wrap"><canvas id="hunt-stage-canvas"></canvas></div>
+
+            <div class="hunt-foot">
+              <div class="hunt-foot-copy">
+                <span id="hunt-phase-badge" class="bp-pill is-good">RECON</span>
+                <strong id="hunt-caption-title">侦查标定</strong>
+                <span id="hunt-caption-desc"></span>
+              </div>
+              <button id="btn-hunt-autoplay" type="button" class="btn-ghost is-live-active">AUTO ON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="design-block" style="border-bottom: none;">
+        <div class="container">
+          <h2 class="section-h2">Codant 的设计创新点</h2>
+          <div class="design-notes">
+            <article class="pillar-cell">
+              <h3>让信息素参与派工</h3>
+              <p>任务线索能改变后续派工的刺激值，活跃告警能收紧并行度。信号到期会退出调度计算，未解决的告警仍会卡住验收。</p>
+              <a class="cc-link" href="docs/architecture/design.html#signal-guided-dispatch">查看信号与派工规则 →</a>
+            </article>
+            <article class="pillar-cell">
+              <h3>让并行服从工作范围</h3>
+              <p>工蚁提出有范围的委派。运行时核对写入冲突和根任务的模型预算，决定哪些子任务可以同时执行，哪些需要排队。</p>
+              <a class="cc-link" href="docs/architecture/design.html#bounded-parallelism">查看并行与委派边界 →</a>
+            </article>
+            <article class="pillar-cell">
+              <h3>围绕同一份候选验收</h3>
+              <p>兵蚁审查候选差异，后台对同一份候选运行可信检查。发布审批绑定这次改动，发布前再核对候选与目标是否符合原计划。</p>
+              <a class="cc-link" href="docs/architecture/design.html#evidence-bound-delivery">查看从候选到交付的证据 →</a>
+            </article>
+            <article class="pillar-cell">
+              <h3>让中断后的状态可追查</h3>
+              <p>操作结果无法确认时，后台会留下原任务与动作记录。重启收束旧租约，保留未知回执，方便按原任务核对进度。</p>
+              <a class="cc-link" href="docs/architecture/design.html#recoverable-failure">查看失败与恢复流程 →</a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: COMMUNITY -->
+    <section id="page-community" class="page-section" data-page-view="community">
+      <div class="page-header-band">
+        <div class="container">
+          <span class="section-kicker">PROJECT &amp; COMMUNITY</span>
+          <h1 class="page-title" tabindex="-1">社群</h1>
+          <p class="page-desc">
+            码蚁（Codant）是个人开发的独立开源项目，以非商业、非盈利目的维护。<a href="docs/project/about.html">了解项目由来与许可 →</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="community-grid">
+          <div class="community-card" style="grid-column: 1 / -1;">
+            <div>
+              <h3>Codant 飞书群</h3>
+              <p>在飞书交流 Codant 的使用、设计和开发。</p>
+            </div>
+            <!-- feishu-invite-preview:start -->
+            <div>
+              <p>邀请二维码永久有效，仅限企业内部成员扫码加入。</p>
+              <a href="assets/codant-feishu-invite-preview.jpg" aria-label="打开飞书邀请大图">
+                <img src="assets/codant-feishu-invite-preview.jpg" width="300" height="349" loading="lazy" alt="Codant 飞书群邀请二维码">
+              </a>
+            </div>
+            <!-- feishu-invite-preview:end -->
+          </div>
+          <div class="community-card">
+            <div>
+              <div class="cc-meta"><span>SOURCE</span><span>APACHE-2.0</span></div>
+              <h3>Codant 产品源码</h3>
+              <p>命令行、终端界面、后台协议和 VS Code 扩展的源码将公开在产品仓库。</p>
+            </div>
+            <div class="design-links">
+              <a class="cc-link github-repo-link" href="https://github.com/devnomad-byte/codant" data-github-repo="codant">
+                <svg width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/github-mark.svg#github-mark"></use></svg>
+                <span>产品仓库 →</span><span data-github-star-count hidden></span>
+              </a>
+              <a class="cc-link" href="docs/project/source-code.html">阅读 Codant 源码导读 →</a>
+            </div>
+          </div>
+          <div class="community-card">
+            <div>
+              <div class="cc-meta"><span>RELEASE</span><span>v0.0.1</span></div>
+              <h3>安装包与校验值</h3>
+              <p>Windows x64 MSI、Linux x64 压缩包和 SHA-256 校验清单发布在 GitHub Releases。</p>
+            </div>
+            <a class="cc-link" href="https://github.com/devnomad-byte/codant/releases/tag/v0.0.1">查看发行版 →</a>
+          </div>
+          <div class="community-card">
+            <div>
+              <div class="cc-meta"><span>FEEDBACK</span><span>GITHUB ISSUES</span></div>
+              <h3>产品反馈</h3>
+              <p>反馈时可附上 Codant 版本、系统与架构、复现步骤和经过脱敏的诊断信息。</p>
+            </div>
+            <a class="cc-link" href="https://github.com/devnomad-byte/codant/issues">查看产品 Issues →</a>
+          </div>
+          <div class="community-card">
+            <div>
+              <div class="cc-meta"><span>WEBSITE</span><span>GITHUB</span></div>
+              <h3>官网项目</h3>
+              <p>在官网仓库跟进站点改动，反馈文档、链接或演示页面的问题。</p>
+            </div>
+            <a class="cc-link github-repo-link" href="https://github.com/devnomad-byte/codant-site" data-github-repo="codant-site">
+              <svg width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/github-mark.svg#github-mark"></use></svg>
+              <span>查看官网仓库 →</span><span data-github-star-count hidden></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="rfc-band">
+          <div>
+            <h3>在自己的项目里试一次</h3>
+            <p>从文档里的快速开始进入终端，或了解如何连接实验性的 VS Code 面板。</p>
+          </div>
+          <div class="rfc-actions">
+            <a class="btn-solid-yellow" href="docs/guide/quickstart.html">快速开始 →</a>
+            <button type="button" class="btn-outline" id="btn-community-live">重播机械加工厂实景</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>CODANT 码蚁 · SWARM CODING AGENTS · APACHE-2.0 · codantai.org</span>
+        <div class="footer-links">
+          <button type="button" data-page="overview">概览</button>
+          <button type="button" data-page="design">设计构想</button>
+          <a href="docs/">文档</a>
+          <button type="button" data-page="community">社群</button>
+          <button type="button" id="footer-replay-splash">重播开屏工厂</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div id="cli-modal" class="cli-modal" role="region" aria-label="CLI 安装与验证" hidden>
+    <div class="cli-modal-head">
+      <a href="docs/guide/quickstart.html#install">CODANT CLI · 查看安装步骤 →</a>
+      <button id="btn-close-cli" type="button" class="btn-ghost" aria-label="关闭安装提示" style="height:24px; padding:0 8px;">ESC</button>
+    </div>
+    <div class="install-bar" style="width:100%; justify-content:space-between;">
+      <code><span>$</span>codant --version</code>
+      <button type="button" class="btn-ghost copy-btn" data-copy="codant --version" aria-label="复制版本检查命令">COPY</button>
+    </div>
+  </div>
+
+  <script src="js/locale.js?v=4" defer></script>
+  <script src="js/sprites.js?v=4" defer></script>
+  <script src="js/pheromone.js" defer></script>
+  <script src="js/splash-stage.js?v=8" defer></script>
+  <script src="js/contrast-sim.js?v=2" defer></script>
+  <script src="js/caste-foundry.js?v=6" defer></script>
+  <script src="js/hunt-stage.js?v=3" defer></script>
+  <script src="js/main.js?v=7" defer></script>
+  <script src="js/github-stars.js" defer></script>
+</body>
+</html>

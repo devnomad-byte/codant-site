@@ -1,0 +1,7 @@
+/_site/
+/node_modules/
+/docs/index.html
+/docs/.vitepress/cache/
+/DESIGN_SPEC.md
+/archive-scheme-a-night-foundry/
+/archive-scheme-b-day-lab/

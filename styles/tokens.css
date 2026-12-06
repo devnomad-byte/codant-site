@@ -1,0 +1,36 @@
+/**
+ * ant — Zed × Factory × Lyber Industrial Precision Tokens
+ * Deep Zed blue-black steel (#090D14), architectural 1px hairlines,
+ * flat solid machinery yellow (#F2B705) hard-cut highlights, zero AI blue gradients.
+ */
+:root {
+  /* Deep Blue-Black Machined Steel Surfaces */
+  --bg-base: #090D14;          /* Zed deep blue-black floor */
+  --bg-surface: #0E1420;       /* Flat brushed slate steel panel */
+  --bg-surface-2: #141D2D;     /* Active / hovered panel */
+  --bg-code: #0B1019;          /* Recessed terminal / spec block */
+
+  /* Architectural Borders (Sharp 2px industrial corners) */
+  --border-hair: rgba(136, 158, 194, 0.16);
+  --border-strong: rgba(136, 158, 194, 0.34);
+  --border-ink: #26344B;
+
+  /* Typography Ink */
+  --text-primary: #F1F4F9;     /* Clean matte industrial white */
+  --text-secondary: #98A6BD;   /* Cool steel grey copy */
+  --text-muted: #62728C;       /* Etched blueprint callouts */
+
+  /* Flat High-Contrast Industrial Signals (Lyber × Factory Discipline) */
+  --signal-yellow: #F2B705;    /* Solid machinery yellow highlight block */
+  --signal-amber: #E58E1A;     /* Workshop molten amber */
+  --signal-crimson: #C93B3B;   /* Oxidized iron alert red */
+  --signal-teal: #4E9F8D;      /* Oxidized copper-teal verified status */
+
+  /* Fonts */
+  --font-display: "Space Grotesk", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "Inter", "Space Grotesk", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+
+  --header-h: 56px;
+  --container-w: 1160px;
+}
