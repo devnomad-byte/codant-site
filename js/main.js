@@ -90,7 +90,7 @@
     });
     document.getElementById('btn-splash-hunt').addEventListener('click', () => {
       revealHunt();
-      heroFactory.triggerHunt(340);
+      heroFactory.triggerHunt();
     });
     const splashXrayBtn = document.getElementById('btn-splash-xray');
     splashXrayBtn.addEventListener('click', () => {

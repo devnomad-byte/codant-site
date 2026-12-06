@@ -120,17 +120,28 @@
   };
   const QUEEN_SCALE = 1.35;
   const ANT_FOOT_OFFSET = 8;
-  const HUNT_CRACK_TICKS = 10;
+  const HUNT_TARGET_CLEARANCE = 25;
+  const HUNT_FORMATION_DEPTH = 15;
+  const HUNT_BRACE_TICKS = 22;
+  const HUNT_STRIKE_TICKS = 26;
+  const HUNT_IMPACT_TICK = 11;
+  const HUNT_HITS = 4;
+  const HUNT_CRACK_TICKS = 7;
+  const HUNT_BLAST_TICKS = 30;
   const HUNT_DEBRIS_TICKS = 26;
   const HUNT_REPLACE_TICKS = 108;
   const HUNT_ASSEMBLE_TICKS = 22;
+  const HUNT_SLOTS = Array.from({ length: 8 }, (_, i) => {
+    const angle = (i + 0.5) * Math.PI / 4;
+    return { x: Math.cos(angle), y: Math.sin(angle) };
+  });
   const HUNT_SHARDS = [
-    { x: -7, y: -2, dx: -17, dy: -5, lift: 13, w: 6, h: 4 },
-    { x: 2, y: -3, dx: 12, dy: -7, lift: 16, w: 6, h: 3 },
-    { x: 7, y: 0, dx: 16, dy: 4, lift: 11, w: 5, h: 4 },
-    { x: -4, y: 2, dx: -9, dy: 7, lift: 9, w: 7, h: 4 },
-    { x: 2, y: 2, dx: 4, dy: 9, lift: 12, w: 5, h: 3 },
-    { x: -1, y: -4, dx: -4, dy: -11, lift: 19, w: 4, h: 3 },
+    { x: -7, y: -2, dx: -31, dy: -5, lift: 16, w: 8, h: 5 },
+    { x: 2, y: -3, dx: 23, dy: -10, lift: 22, w: 7, h: 4 },
+    { x: 7, y: 0, dx: 30, dy: 4, lift: 12, w: 6, h: 5 },
+    { x: -4, y: 2, dx: -16, dy: 10, lift: 10, w: 8, h: 5 },
+    { x: 2, y: 2, dx: 9, dy: 13, lift: 14, w: 6, h: 4 },
+    { x: -1, y: -4, dx: -9, dy: -13, lift: 23, w: 5, h: 4 },
   ];
 
   // Keep the contours legible in shadows without flattening the existing light pools.
@@ -297,8 +308,8 @@
       this.chutePulse = 0;
       this.shake = 0;
       this.xrayMode = false;
-      this.huntTimer = 0;
-      this.queuedHunt = 0;
+      this.huntActive = false;
+      this.huntQueued = false;
       this.highlightCaste = 'all';
 
       // 5-Act Timeline State
@@ -348,6 +359,7 @@
       const rect = this.canvas.getBoundingClientRect();
       if (rect.width < 20 || rect.height < 20) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const previousHuntRadius = this._huntRadius();
       this.viewW = Math.floor(rect.width);
       this.viewH = Math.floor(rect.height);
       this.canvas.width = Math.floor(this.viewW * dpr);
@@ -447,7 +459,11 @@
       const huntTarget = this.workpieces.find((piece) => piece.isHeavy);
       if (huntTarget) {
         huntTarget.x = this.bays[3].x;
-        huntTarget.y = this.bays[3].y + this.bays[3].wallH + 10;
+        const floorY = this.bays[3].y + this.bays[3].wallH + HUNT_TARGET_CLEARANCE;
+        if (this.huntActive && (huntTarget.y !== floorY || previousHuntRadius !== this._huntRadius())) {
+          huntTarget.attackAt = undefined;
+        }
+        huntTarget.y = floorY;
       }
 
       // 4 Heavy Articulated Robotic Transfer Arms (native pixel coords)
@@ -470,8 +486,8 @@
     replayBuild() {
       this.tick = 0;
       this.bootTick = 0;
-      this.huntTimer = 0;
-      this.queuedHunt = 0;
+      this.huntActive = false;
+      this.huntQueued = false;
       this.crackProg = 0;
       this.breachOpen = 0;
       this.westGateOpen = 0;
@@ -515,7 +531,7 @@
       for (let i = 0; i < 5; i++) this.spawnQueue.push({ at: 254 + i * 13, role: 'nurse', origin: 'west', bay: i % 3 });
       // East Tunnel Archway (6 Soldiers + 8 Army Ants)
       for (let i = 0; i < 6; i++) this.spawnQueue.push({ at: 240 + i * 12, role: 'soldier', origin: 'east', bay: i % 4 });
-      for (let i = 0; i < 8; i++) this.spawnQueue.push({ at: 252 + i * 9, role: 'army', origin: 'east', bay: 3, packIdx: i });
+      for (let i = 0; i < HUNT_SLOTS.length; i++) this.spawnQueue.push({ at: 252 + i * 9, role: 'army', origin: 'east', bay: 3, packIdx: i });
       this.spawnQueue.sort((a, b) => a.at - b.at);
     }
 
@@ -554,7 +570,8 @@
     }
 
     _spawnWorkpiece(x, y, isHeavy, bayIdx) {
-      const wp = { x, y, hp: isHeavy ? 36 : 13, maxHp: isHeavy ? 36 : 13, isHeavy: !!isHeavy, bayIdx };
+      const hp = isHeavy ? HUNT_HITS : 13;
+      const wp = { x, y, hp, maxHp: hp, isHeavy: !!isHeavy, bayIdx };
       this.workpieces.push(wp);
       this.trails.deposit(x, y, isHeavy ? 'alert' : 'work', 0.85, 2);
       return wp;
@@ -562,42 +579,40 @@
 
     dropBugBoss() {
       const target = this._ensureHuntTarget();
-      if (target.brokenAt === undefined) {
+      if (!this.huntActive && target.brokenAt === undefined) {
         target.hp = target.maxHp;
         target.hitAt = undefined;
       }
-      this.triggerHunt(340);
+      this.triggerHunt();
     }
 
-    triggerHunt(dur = 320) {
+    triggerHunt() {
       const target = this._ensureHuntTarget();
       if (target.brokenAt !== undefined) {
-        this.queuedHunt = Math.max(this.queuedHunt, dur);
+        this.huntQueued = true;
         return;
       }
-      const wasActive = this.huntTimer > 0;
-      const mobilization = Math.max(0, this.bays[3].riseAt + 40 - this.bootTick);
-      this.huntTimer = Math.max(this.huntTimer, dur + mobilization);
-      if (!wasActive) {
-        this.trails.deposit(target.x, target.y, 'alert', 1.4, 4);
-        this._emitSparks(target.x, target.y, 10, '#D94444', target.y + 10);
-      }
+      if (this.huntActive) return;
+      this.huntActive = true;
+      this.trails.deposit(target.x, target.y, 'alert', 1.4, 4);
+      this._emitSparks(target.x, target.y, 10, '#D94444', target.y + 10);
     }
 
     _ensureHuntTarget() {
       const anvil = this.bays[3];
       return this.workpieces.find((piece) => piece.isHeavy)
-        || this._spawnWorkpiece(anvil.x, anvil.y + anvil.wallH + 10, true, 3);
+        || this._spawnWorkpiece(anvil.x, anvil.y + anvil.wallH + HUNT_TARGET_CLEARANCE, true, 3);
     }
 
     _replaceHuntTarget(target) {
       target.hp = target.maxHp;
       target.hitAt = undefined;
       target.brokenAt = undefined;
+      target.attackAt = undefined;
       target.appearedAt = this.tick;
-      const next = this.queuedHunt;
-      this.queuedHunt = 0;
-      if (next > 0) this.triggerHunt(next + HUNT_ASSEMBLE_TICKS);
+      if (!this.huntQueued) return;
+      this.huntQueued = false;
+      this.triggerHunt();
     }
 
     _walkTo(ant, x, y, speed, separationX, separationY) {
@@ -634,44 +649,73 @@
       }
     }
 
-    _moveHuntAnt(ant, target, active, separationX, separationY) {
+    _huntRadius() {
+      return Math.max(44, 40 * this.antScaleX);
+    }
+
+    _moveHuntAnt(ant, target, separationX, separationY) {
       const anvil = this.bays[3];
-      const frontY = anvil.y + anvil.wallH + 10;
+      const wallEdge = anvil.y + anvil.wallH;
+      const floorEdge = wallEdge + 4;
       const lane = ant.packIdx - 3.5;
       const pace = this.tick * 0.048 + ant.packIdx;
-      const advancing = active && target?.hp > 0;
-      let x = anvil.x + lane * (advancing ? 13 : 19);
-      let y = frontY + 6;
+      const advancing = this.huntActive && target?.hp > 0;
+      const breakAge = this.tick - (target?.brokenAt ?? -Infinity);
+      const scattering = breakAge < HUNT_CRACK_TICKS + HUNT_BLAST_TICKS;
+      const speed = ant.speed * (advancing || scattering ? 1.95 : 0.95);
 
-      if (advancing) {
-        y += 2 * (3.5 - Math.abs(lane)) + (ant.cooldown > 0 && ant.cooldown < 30 ? 7 : 0);
-      } else {
-        x += Math.sign(lane) * 8 + Math.sin(pace) * 9;
-        y += 17 + Math.cos(pace) * 5;
-      }
-
-      // Approach along a flank, then cross the floor in front of the station.
-      if (ant.y < frontY - 4) {
+      // Route around the front wall before heading to a slot on the floor.
+      if (ant.y < floorEdge) {
         const side = ant.x < anvil.x ? -1 : 1;
-        x = anvil.x + side * (anvil.w / 2 + 14 + ant.packIdx * 3);
-        y = frontY + 6;
+        const x = anvil.x + side * (anvil.w / 2 + 15 + ant.packIdx * 3);
+        this._walkTo(ant, x, wallEdge + 8, speed, separationX, separationY);
+        return false;
       }
 
-      const speed = ant.speed * (advancing ? 1.65 : 0.95);
-      const arrived = this._walkTo(ant, x, y, speed, separationX, separationY);
-      if (!advancing) return;
-      if ((this.tick + ant.packIdx) % 6 === 0) this.trails.deposit(ant.x, ant.y, 'alert', 0.28, 1);
-      const assembling = target.appearedAt !== undefined && this.tick - target.appearedAt < HUNT_ASSEMBLE_TICKS;
-      if (!arrived || ant.cooldown > 0 || !anvil.locked || assembling) return;
+      if (!advancing && !scattering) {
+        const x = anvil.x + lane * 19 + Math.sign(lane) * 8 + Math.sin(pace) * 9;
+        const y = wallEdge + 33 + Math.cos(pace) * 5;
+        this._walkTo(ant, x, y, speed, separationX, separationY);
+        ant.y = Math.max(floorEdge, ant.y);
+        return false;
+      }
 
-      ant.angle = Math.atan2(target.y - ant.y, target.x - ant.x);
-      ant.cooldown = 37 + (ant.packIdx % 3) * 4;
-      target.hp--;
+      const slot = HUNT_SLOTS[ant.packIdx];
+      const strikeAge = this.tick - (target.attackAt ?? Infinity);
+      let lunge = 0;
+      if (advancing && strikeAge >= 0 && ant.packIdx % 2 === Math.floor(strikeAge / HUNT_STRIKE_TICKS) % 2) {
+        const beat = strikeAge % HUNT_STRIKE_TICKS;
+        lunge = Math.max(0, 1 - Math.abs(beat - HUNT_IMPACT_TICK) / HUNT_IMPACT_TICK);
+      }
+      const spreadX = scattering ? 17 : -lunge * 16;
+      const spreadY = scattering ? 7 : -lunge * 5;
+      const x = target.x + slot.x * (this._huntRadius() + spreadX);
+      const y = target.y + slot.y * (HUNT_FORMATION_DEPTH + spreadY);
+      const arrived = this._walkTo(ant, x, y, speed, separationX, separationY);
+      // Sidestepping another ant must not send this ant back across the wall.
+      ant.y = Math.max(floorEdge, ant.y);
+      if (scattering) return false;
+      if ((this.tick + ant.packIdx) % 6 === 0) this.trails.deposit(ant.x, ant.y, 'alert', 0.28, 1);
+      if (arrived || strikeAge >= 0) ant.angle = Math.atan2(target.y - ant.y, target.x - ant.x);
+      return arrived;
+    }
+
+    _advanceHunt(target, readyCount) {
+      if (!this.huntActive || !target || !this.bays[3].locked) return;
+      if (target.attackAt === undefined) {
+        const assembled = this.tick - (target.appearedAt ?? -Infinity) >= HUNT_ASSEMBLE_TICKS;
+        if (assembled && readyCount === HUNT_SLOTS.length) target.attackAt = this.tick + HUNT_BRACE_TICKS;
+        return;
+      }
+
+      const strikeAge = this.tick - target.attackAt;
+      if (strikeAge < 0 || strikeAge % HUNT_STRIKE_TICKS !== HUNT_IMPACT_TICK) return;
+      target.hp -= 1;
       target.hitAt = this.tick;
-      this._emitSparks(target.x + lane * 2, target.y, 3, '#D94444', target.y + 12);
+      this._emitSparks(target.x, target.y, 6, '#F18A49', target.y + 10);
       if (target.hp > 0) return;
 
-      this.huntTimer = 0;
+      this.huntActive = false;
       target.brokenAt = this.tick;
       if (this.conduitRise >= 1) {
         this.outBelt.push({ x: this.outConveyor.x + 6, stamped: false, tier: this.factoryTier });
@@ -913,8 +957,7 @@
       // 4. Ongoing Mechanical Cycles
       if (this.conduitRise > 0.4 && this.tick % 3 === 0) this.rollerOff = (this.rollerOff + 1) % 6;
       if (this.queenRise > 0.3 && this.tick % 8 === 0) this.gearStep = (this.gearStep + 1) % 4;
-      if (bt > 180 && this.tick % 2 === 0) this.trails.step(this.huntTimer > 0 ? 0.99 : 0.986);
-      if (this.huntTimer > 0) this.huntTimer--;
+      if (bt > 180 && this.tick % 2 === 0) this.trails.step(this.huntActive ? 0.99 : 0.986);
       if (this.pressAnim > 0) this.pressAnim = Math.max(0, this.pressAnim - 0.055);
       if (this.chutePulse > 0) this.chutePulse = Math.max(0, this.chutePulse - 0.06);
 
@@ -982,7 +1025,7 @@
       if (anvil.locked && huntTarget?.brokenAt !== undefined) {
         const age = this.tick - huntTarget.brokenAt;
         if (age === HUNT_CRACK_TICKS) {
-          this._emitSparks(huntTarget.x, huntTarget.y, 10, '#F2B705', huntTarget.y + 14);
+          this._emitSparks(huntTarget.x, huntTarget.y, 24, '#F2B705', huntTarget.y + 14);
         }
         if (age >= HUNT_REPLACE_TICKS) this._replaceHuntTarget(huntTarget);
       }
@@ -1004,10 +1047,11 @@
       }
 
       // 5. Castes and hunt formation with boids separation
-      const isHunt = this.huntTimer > 0;
+      const isHunt = this.huntActive;
       const outEntryX = this.outConveyor.x + 6;
       const outEntryY = this.outConveyor.y - 2;
       const counts = { queen: this.queenRise > 0.3 ? 1 : 0, scout: 0, worker: 0, soldier: 0, nurse: 0, army: 0 };
+      let huntReadyCount = 0;
 
       for (let idx = 0; idx < this.ants.length; idx++) {
         const ant = this.ants[idx];
@@ -1034,7 +1078,7 @@
           continue;
         }
         if (ant.role === 'army') {
-          this._moveHuntAnt(ant, huntTarget, isHunt, separationX, separationY);
+          if (this._moveHuntAnt(ant, huntTarget, separationX, separationY)) huntReadyCount++;
           continue;
         }
 
@@ -1135,6 +1179,7 @@
         ant.x += Math.cos(ant.angle) * spd;
         ant.y += Math.sin(ant.angle) * spd;
       }
+      this._advanceHunt(huntTarget, huntReadyCount);
 
       // 6. Real Floor-Bouncing Sparks & Dust
       for (let i = this.sparks.length - 1; i >= 0; i--) {
@@ -1180,8 +1225,9 @@
         this.stats.mode = 'RISING FOUNDRY'; this.stats.tier = 'ERECTING';
       } else {
         this.stats.tier = this.factoryTier === 3 ? 'MK-III' : (this.factoryTier === 2 ? 'MK-II' : 'MK-I');
-        this.stats.mode = this.huntTimer > 0 ? 'HUNT ACTIVE' : (this.factoryTier === 3 ? 'FULL AUTO' : 'MACHINING');
+        this.stats.mode = this.factoryTier === 3 ? 'FULL AUTO' : 'MACHINING';
       }
+      if (this.huntActive && anvil.locked) this.stats.mode = 'HUNT ACTIVE';
       if (huntTarget?.brokenAt !== undefined) this.stats.mode = 'HUNT CLEARED';
     }
 
@@ -1298,13 +1344,17 @@
       lctx.globalCompositeOperation = 'lighter';
 
       // Keep the small workpiece readable in the anvil's shadow during the hunt.
-      if (huntTarget && (this.huntTimer > 0 || huntTarget.brokenAt !== undefined)) {
+      if (huntTarget && (this.huntActive || huntTarget.brokenAt !== undefined)) {
         const { x, y } = huntTarget;
-        const focus = lctx.createRadialGradient(x, y, 2, x, y, 34);
-        focus.addColorStop(0, 'rgba(246, 157, 88, 0.64)');
+        const burstAge = this.tick - (huntTarget.brokenAt ?? Infinity) - HUNT_CRACK_TICKS;
+        const burst = burstAge < 0 ? 0 : Math.max(0, 1 - burstAge / HUNT_BLAST_TICKS);
+        const radius = this._huntRadius() + 22;
+        const focus = lctx.createRadialGradient(x, y, 3, x, y, radius);
+        focus.addColorStop(0, `rgba(246, 167, 104, ${0.7 + burst * 0.3})`);
+        focus.addColorStop(0.48, `rgba(196, 134, 139, ${0.34 + burst * 0.32})`);
         focus.addColorStop(1, 'rgba(246, 157, 88, 0)');
         lctx.fillStyle = focus;
-        lctx.fillRect(x - 34, y - 34, 68, 68);
+        lctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
       }
 
       // Aimed Overhead Reflector Lamp Cones & Perspective Floor Pools!
@@ -1517,8 +1567,8 @@
             Math.round((this.outConveyor.y + this.outConveyor.wallH + 8) * sy));
         }
       }
-      if (huntTarget && this.huntTimer > 0) {
-        this._drawHudBadge(ctx, huntTarget.x * sx, (huntTarget.y - 11) * sy,
+      if (huntTarget && this.huntActive) {
+        this._drawHudBadge(ctx, huntTarget.x * sx, (huntTarget.y - HUNT_FORMATION_DEPTH - 21 * this.antScaleY) * sy,
           text('围猎目标'), CASTE_META.army.color);
       }
 
@@ -2130,14 +2180,14 @@
     }
 
     _drawHuntZone(ctx, target) {
-      const active = this.huntTimer > 0;
       ctx.save();
+      ctx.lineWidth = this.huntActive ? 1.5 : 1;
       ctx.strokeStyle = target.brokenAt === undefined
-        ? `${CASTE_META.army.color}${active ? 'A0' : '45'}`
+        ? `${CASTE_META.army.color}${this.huntActive ? 'C0' : '45'}`
         : '#E58B1A70';
-      ctx.setLineDash([3, 3]);
+      if (!this.huntActive || target.attackAt === undefined) ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.ellipse(target.x, target.y + 2, 32, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(target.x, target.y, this._huntRadius(), HUNT_FORMATION_DEPTH, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -2157,11 +2207,11 @@
             ctx.globalAlpha = alpha;
             ctx.fillStyle = PAL.K;
             ctx.fillRect(x - 1, y + 1, shard.w + 2, shard.h);
-            ctx.fillStyle = PAL.R;
+            ctx.fillStyle = t < 1 ? PAL.O : PAL.R;
             ctx.fillRect(x, y, shard.w, shard.h - 1);
             ctx.fillStyle = PAL.D;
             ctx.fillRect(x, y + shard.h - 1, shard.w, 2);
-            ctx.fillStyle = t < 1 ? PAL.Y : PAL.O;
+            ctx.fillStyle = t < 1 ? '#FFE1A1' : PAL.O;
             ctx.fillRect(x + 1, y, shard.w - 2, 1);
             ctx.restore();
           },
@@ -2171,7 +2221,7 @@
 
     _drawHuntEmissives(ctx, target) {
       const x = Math.round(target.x), y = Math.round(target.y);
-      if (this.huntTimer > 0 && target.hp > 0) {
+      if (this.huntActive) {
         const fill = Math.ceil(20 * target.hp / target.maxHp);
         ctx.fillStyle = PAL.K;
         ctx.fillRect(x - 11, y + 7, 22, 4);
@@ -2183,18 +2233,45 @@
       const hitAge = this.tick - (target.hitAt ?? -Infinity);
       if (target.brokenAt === undefined && hitAge < 6) {
         ctx.fillStyle = PAL.W;
-        ctx.fillRect(x - 2, y - 3, 4, 1);
-        ctx.fillRect(x + 5, y + 1, 3, 1);
+        ctx.fillRect(x - 3, y - 3, 6, 2);
+        ctx.fillRect(x + 5, y + 1, 4, 1);
       }
-      const splitAge = this.tick - (target.brokenAt ?? -Infinity) - HUNT_CRACK_TICKS;
-      if (splitAge < 0 || splitAge >= 9) return;
-      const spread = Math.floor(splitAge * 1.2);
-      ctx.fillStyle = PAL.Y;
-      ctx.fillRect(x - 11 - spread, y - 2, 5, 2);
-      ctx.fillRect(x + 7 + spread, y, 5, 2);
-      ctx.fillRect(x - 3, y - 9 - spread, 2, 4);
-      ctx.fillStyle = PAL.W;
-      ctx.fillRect(x - 4, y - 1, 7, 2);
+      const burstAge = this.tick - (target.brokenAt ?? -Infinity) - HUNT_CRACK_TICKS;
+      if (burstAge < 0 || burstAge >= HUNT_BLAST_TICKS) return;
+
+      // Draw the pressure wave after the lightmap so it stays visible in the shadow.
+      const fade = 1 - burstAge / HUNT_BLAST_TICKS;
+      const radius = Math.round(10 + 48 * (1 - fade * fade));
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, fade * 1.45);
+      ctx.strokeStyle = '#FFB956';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.ellipse(x, y, radius, radius * 0.36, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (const [i, slot] of HUNT_SLOTS.entries()) {
+        const travel = radius * (i % 2 === 0 ? 0.85 : 1.12);
+        const flareX = Math.round(x + slot.x * travel);
+        const flareY = Math.round(y + slot.y * travel * 0.38 - fade * (4 + i % 3 * 3));
+        ctx.fillStyle = '#FF8B36';
+        ctx.fillRect(flareX - 3, flareY - 1, 6, 3);
+        ctx.fillStyle = '#FFF0BD';
+        ctx.fillRect(flareX - 1, flareY - 1, 3, 1);
+      }
+
+      if (burstAge < 14) {
+        ctx.globalAlpha = 1 - burstAge / 14;
+        ctx.fillStyle = '#FF8B36';
+        ctx.fillRect(x - 14, y - 4, 28, 8);
+        ctx.fillRect(x - 7, y - 10, 14, 18);
+        ctx.fillStyle = '#FFF0BD';
+        ctx.fillRect(x - 9, y - 2, 18, 5);
+        ctx.fillRect(x - 3, y - 6, 6, 12);
+      }
+      ctx.restore();
     }
 
     _drawPixelWorkpiece(ctx, wp) {
