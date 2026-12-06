@@ -61,7 +61,9 @@ See the caste definitions in `packages/core/src/ant/caste.ts:53`, the Queen life
 
 ## Army ants and the hunt formation {#army-ant-formation}
 
-Army ants can use pheromone trails to gather and forage as a group. The website's hunt animation uses that image to show several existing roles working on one task. The runtime uses the five built-in castes listed above. The `codant hunt` command submits a task to the daemon. For the research on mass raiding, see Chandra, Gal, and Kronauer, *Colony expansions underlie the evolution of army ant mass raiding* (2021, DOI `10.1073/pnas.2026534118`).
+Codant's approach to collaboration was inspired by the way African army ants forage together. Army ants can follow pheromone trails to gather and forage as a group. The hunt animation draws on that behavior to show how different castes share the work. The runtime uses the five built-in castes listed above. Run `codant hunt` to submit a hunt task to the daemon.
+
+For field observations of prey collected by two East African army ant species, see Schöning, Njagi, and Kinuthia, *Prey spectra of two swarm-raiding army ant species in East Africa* (2008, DOI `10.1111/j.1469-7998.2007.00360.x`). For the evolution of mass raiding, see Chandra, Gal, and Kronauer, *Colony expansions underlie the evolution of army ant mass raiding* (2021, DOI `10.1073/pnas.2026534118`).
 
 The scheduler's raid formation labels describe the cap on concurrent subtasks. When the parent's effective `alarm` concentration is below 3, the configured cap applies. At 3, the cap narrows to at most two subtasks. At 7, it narrows to one, a single-file formation. At 12, the scheduler can open a five-minute circuit breaker that pauses new dispatches. The same roles can work in parallel when scopes permit and take work one step at a time as alarms rise.
 

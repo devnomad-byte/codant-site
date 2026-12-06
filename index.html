@@ -242,7 +242,7 @@
           <span class="section-kicker">ARCHITECTURE &amp; SIMULATION</span>
           <h1 class="page-title" tabindex="-1">设计构想</h1>
           <p class="page-desc">
-            码蚁从一个问题开始：能不能把蚁群的协作方式用在编码智能体上？我们把蚁种分工、任务认领和信息素黑板做进自研 harness，让调查、修改、审查和记忆能在同一棵任务树上接力。初版跑通了这条主线，后续会继续迭代群体协作。
+            码蚁的设计灵感来自非洲行军蚁的集体觅食。我们自研的执行引擎（harness）让智能体从共享看板认领任务，通过信息素总线留下线索。不同蚁种沿同一棵任务树交接调查、改动和审查的结果。任务结束后，保育蚁可以整理可复用的经验。初版已实现这套协作流程。
           </p>
           <div class="design-links">
             <a class="cc-link" href="docs/architecture/design.html">阅读详细设计与创新点 →</a>
@@ -377,7 +377,7 @@
           <span class="section-kicker">03 // SWARM HUNT SIMULATION</span>
           <h2 class="section-h2">行军蚁与围猎</h2>
           <p class="section-lead">
-            「行军蚁」是围猎动画里的协作队形，由现有蚁种组成。实际执行时，互不冲突的子任务可并行，写入范围重叠的兄弟任务会排队，活跃告警会压低并行度。分开的改动汇成候选差异，再由兵蚁审查，后台对同一份候选运行选定检查。
+            围猎动画借鉴行军蚁的队形，演示不同蚁种怎样分工处理同一项任务。容量和预算允许时，互不冲突的子任务可以并行，写入范围冲突时则排队。父任务的告警升高时，调度器可以收紧后续派工的并行上限。改动汇成候选差异，由兵蚁审查，后台对同一份候选运行选定的检查。
           </p>
           <p class="design-links">
             <a class="cc-link" href="docs/architecture/swarm.html#army-ant-formation">查看围猎怎样调节并行度 →</a>

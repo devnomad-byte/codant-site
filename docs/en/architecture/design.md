@@ -2,6 +2,8 @@
 
 Codant has its own agent harness, built from the ground up. This local runtime connects model calls, tool execution, task state, approvals, and acceptance. The first iteration is a minimal implementation of swarm coordination. A coding task can be split, agents can hand off work through a shared task tree, recorded feedback can guide later dispatch, and a user can verify delivery by task ID. The assembly entry point is `createDefaultSwarm` in `packages/api/src/default-swarm.ts`. Source paths in this guide are relative to the product repository root. [Swarm intelligence and design](./swarm) · [Codant source guide](../project/source-code)
 
+Codant's approach to collaboration draws inspiration from how African army ants forage together. Agents record findings and feedback on a shared task board so others can pick up the work. The scheduler uses active signals and runtime conditions to decide which subtasks to dispatch. During a hunt, higher `alarm` levels on the parent task can lower the concurrency limit for new subtasks. [Army ants and the hunt formation](./swarm#army-ant-formation) · [Hunt scheduler source](https://github.com/devnomad-byte/codant/blob/HEAD/packages/core/src/ant/scheduler.ts)
+
 ```text
 Task card
   ↓ Check signals, threshold, capacity, budget, and write scope

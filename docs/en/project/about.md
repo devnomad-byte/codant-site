@@ -4,7 +4,7 @@
 
 Codant (码蚁) started with a personal question. If a coding task can be split across agents, can each agent do its part while leaving findings, handoffs, and results that someone else can inspect? Coding was the first working implementation because repository files, diffs, and tests give us results we can check directly. [Project motivation and design in the README](https://github.com/devnomad-byte/codant/blob/HEAD/README.md)
 
-Ant colonies inspired the way the agents collaborate. Codant keeps work on a shared task board and leaves findings on the pheromone bus for others to pick up. Leases, write scopes, and acceptance evidence constrain execution. The role and scheduling guides explain which decisions workers propose and which the runtime makes. [The five castes](../architecture/castes) · [Pheromone bus and scheduling](../architecture/pheromone)
+Codant's approach to collaboration draws on how African army ants forage together. Agents claim tasks on a shared board and leave findings on the pheromone bus so others can continue the work. Leases and write scopes govern execution, and review and check records let users verify what was delivered. [The five castes](../architecture/castes) · [Pheromone bus and scheduling](../architecture/pheromone)
 
 ## Project identity {#identity}
 

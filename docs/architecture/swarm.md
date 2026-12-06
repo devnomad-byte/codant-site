@@ -61,7 +61,9 @@ Codant 在本机后台内运行蚁群。终端、SDK 和实验性的 VS Code 扩
 
 ## 行军蚁与围猎队形 {#army-ant-formation}
 
-行军蚁集体觅食时，个体可以沿信息素轨迹聚集并一起行动。官网的围猎动画用队形表现多个已有角色围绕一项任务协作。运行时仍使用上表五种内置蚁种，`codant hunt` 是向后台提交任务的命令。关于集体觅食，参见 Chandra、Gal 和 Kronauer 的 *Colony expansions underlie the evolution of army ant mass raiding*（2021，DOI `10.1073/pnas.2026534118`）。
+Codant 的协作设计受非洲行军蚁集体觅食的启发。觅食时，行军蚁可以沿信息素轨迹聚集，协同行动。官网的围猎动画借鉴这种队形，演示不同蚁种怎样分工。实际围猎由上表中的内置蚁种参与，使用 `codant hunt` 向后台提交任务。
+
+东非两种行军蚁的猎物构成见 Schöning、Njagi 和 Kinuthia 的 *Prey spectra of two swarm-raiding army ant species in East Africa*（2008，DOI `10.1111/j.1469-7998.2007.00360.x`）。行军蚁集体觅食的演化见 Chandra、Gal 和 Kronauer 的 *Colony expansions underlie the evolution of army ant mass raiding*（2021，DOI `10.1073/pnas.2026534118`）。
 
 调度记录里的「群猎面」与「纵队」对应并行上限。当父卡的 `alarm` 有效浓度低于 3 时，使用配置的并行上限。达到 3 时收紧到至多两个子任务，达到 7 时至多一个。浓度达到 12 时，调度器可以开启五分钟的熔断，暂停新派工。这样，同一组角色可以在工作范围清晰时并行，在告警上升时收紧派工，回到可逐项核对的节奏。
 

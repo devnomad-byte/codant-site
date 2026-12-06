@@ -2,6 +2,8 @@
 
 Codant 从零搭建了自己的智能体 Harness。这个本地运行时把模型调用、工具执行、任务状态、审批和验收连在一起。第一版做的是群智能体协作的最小实现。先让一项编码任务可以拆分，智能体可以沿同一棵任务树交接，后续派工可以使用已记录的反馈，用户可以按任务 ID 核对交付。运行时的组装入口是 `packages/api/src/default-swarm.ts` 的 `createDefaultSwarm`。本文的源码路径从产品仓库根目录算起。[群智能体与设计构想](./swarm) · [Codant 源码导读](../project/source-code)
 
+非洲行军蚁的集体觅食启发了 Codant 的协作设计。智能体把任务线索和执行反馈记在共享看板上，方便其他角色接手。调度器根据有效信号和运行条件决定如何派工。围猎时，调度器可以根据父任务的 `alarm` 强度降低后续派工的并行上限。[行军蚁与围猎队形](./swarm#army-ant-formation) · [围猎调度源码](https://github.com/devnomad-byte/codant/blob/HEAD/packages/core/src/ant/scheduler.ts)
+
 ```text
 任务卡
   ↓ 评估信号、阈值、容量、预算和写入范围
