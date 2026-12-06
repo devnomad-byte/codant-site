@@ -11,6 +11,35 @@ const chinese = previewInvite ? chineseTemplate : chineseTemplate.replace(
   '',
 );
 
+async function readStarCount(repo, token) {
+  try {
+    const response = await fetch(`https://api.github.com/repos/devnomad-byte/${repo}`, {
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return undefined;
+
+    const { private: isPrivate, stargazers_count: count } = await response.json();
+    if (isPrivate === false && Number.isSafeInteger(count) && count >= 0) return count;
+  } catch {
+    // The published site can still link to the repository if a count is unavailable.
+  }
+  return undefined;
+}
+
+const githubToken = process.env.CODANT_SITE_GITHUB_TOKEN;
+const starCounts = new Map(githubToken ? await Promise.all(
+  ['codant', 'codant-site'].map(async (repo) => [repo, await readStarCount(repo, githubToken)]),
+) : []);
+
+function renderStarCounts(html, locale) {
+  const formatter = new Intl.NumberFormat(locale);
+  return html.replace(/ data-github-star-count="(codant|codant-site)" hidden><\/span>/g, (placeholder, repo) => {
+    const count = starCounts.get(repo);
+    return count === undefined ? placeholder : `>★ ${formatter.format(count)}</span>`;
+  });
+}
+
 const englishCopy = {
   'Codant 码蚁 — 群体编码智能体': 'Codant — Swarm coding agents',
   'Codant 码蚁是自研的本地编码智能体 harness。蚁群通过共享任务卡、信息素调度和认领租约协作，交付过程可在终端追查。': 'Codant is a locally running harness built for swarm coding agents. Agents cooperate through shared task cards, pheromone-guided scheduling, and claim leases. Follow delivery from the terminal.',
@@ -180,8 +209,8 @@ if (left) throw new Error(`Untranslated website copy:\n${left.join('\n')}`);
 
 await mkdir(new URL('en/', output), { recursive: true });
 await Promise.all([
-  writeFile(new URL('index.html', output), chinese),
-  writeFile(new URL('en/index.html', output), english),
+  writeFile(new URL('index.html', output), renderStarCounts(chinese, 'zh-CN')),
+  writeFile(new URL('en/index.html', output), renderStarCounts(english, 'en')),
   ...['assets', 'js', 'styles'].map((name) => cp(new URL(name, root), new URL(name, output), { recursive: true })),
 ]);
 if (previewInvite) {

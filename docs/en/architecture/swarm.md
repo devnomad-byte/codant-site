@@ -39,7 +39,7 @@ See `packages/core/src/bus/bus.ts:459` for child cards, `packages/api/src/scout-
 
 ## What ant colony optimization helps explain {#aco-inspiration}
 
-Classical ant colony optimization (ACO) offers a way to understand indirect coordination. In Ant System, multiple artificial ants choose their next steps probabilistically, each building a candidate solution. Better solutions reinforce pheromone on the paths they used, and pheromone evaporates over iterations. Those updates influence later searches. [Ant System by Dorigo, Maniezzo, and Colorni](https://doi.org/10.1109/3477.484436)
+Classical ant colony optimization (ACO) offers a way to understand indirect coordination. In Ant System, multiple artificial ants choose their next steps probabilistically, each building a candidate solution. Better solutions reinforce pheromone on the paths they used, and pheromone evaporates over iterations. Those updates influence later searches. See Dorigo, Maniezzo, and Colorni, *Ant System: Optimization by a Colony of Cooperating Agents* (1996, DOI `10.1109/3477.484436`).
 
 Codant's pheromones are typed signals on task cards. A successful subtask can leave `trail`, which raises the stimulus for a later dispatch. A failed subtask can leave `doubt`, which lowers it. The runtime sums unexpired, unresolved signals, and each signal drops out of the effective concentration at expiry. The scheduler makes a deterministic decision about each existing child card. It dispatches the card when the stimulus reaches the response threshold for the role and task type and the other constraints allow it.
 
@@ -61,7 +61,7 @@ See the caste definitions in `packages/core/src/ant/caste.ts:53`, the Queen life
 
 ## Army ants and the hunt formation {#army-ant-formation}
 
-Army ants can use pheromone trails to gather and forage as a group. The website's hunt animation uses that image to show several existing roles working on one task. The runtime uses the five built-in castes listed above. The `codant hunt` command submits a task to the daemon. [Research on army ant mass raiding](https://doi.org/10.1073/pnas.2026534118)
+Army ants can use pheromone trails to gather and forage as a group. The website's hunt animation uses that image to show several existing roles working on one task. The runtime uses the five built-in castes listed above. The `codant hunt` command submits a task to the daemon. For the research on mass raiding, see Chandra, Gal, and Kronauer, *Colony expansions underlie the evolution of army ant mass raiding* (2021, DOI `10.1073/pnas.2026534118`).
 
 The scheduler's raid formation labels describe the cap on concurrent subtasks. When the parent's effective `alarm` concentration is below 3, the configured cap applies. At 3, the cap narrows to at most two subtasks. At 7, it narrows to one, a single-file formation. At 12, the scheduler can open a five-minute circuit breaker that pauses new dispatches. The same roles can work in parallel when scopes permit and take work one step at a time as alarms rise.
 

@@ -6,10 +6,7 @@
   <title>Codant 码蚁 — 群体编码智能体</title>
   <meta name="description" content="Codant 码蚁是自研的本地编码智能体 harness。蚁群通过共享任务卡、信息素调度和认领租约协作，交付过程可在终端追查。" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-
+  <link rel="stylesheet" href="styles/fonts.css" />
   <link rel="stylesheet" href="styles/tokens.css" />
   <link rel="stylesheet" href="styles/main.css?v=3" />
   <link rel="stylesheet" href="styles/locales.css?v=6" />
@@ -42,9 +39,9 @@
 
       <div class="header-right">
         <a class="btn-ghost github-repo-link" href="https://github.com/devnomad-byte/codant"
-          aria-label="Codant GitHub 源码仓库" title="Codant GitHub 源码仓库" data-github-repo="codant">
+          aria-label="Codant GitHub 源码仓库" aria-describedby="codant-header-stars" title="Codant GitHub 源码仓库">
           <svg width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/github-mark.svg#github-mark"></use></svg>
-          <span data-github-star-count hidden></span>
+          <span id="codant-header-stars" data-github-star-count="codant" hidden></span>
         </a>
         <a class="btn-ghost locale-switch" href="en/" lang="en" hreflang="en" data-language-switch>English</a>
         <button id="btn-toggle-splash" type="button" class="btn-ghost is-live-active" aria-controls="splash-curtain" aria-pressed="true" title="切换蚁群机械加工厂实景">
@@ -471,9 +468,9 @@
               <p>命令行、终端界面、后台协议和 VS Code 扩展的源码将公开在产品仓库。</p>
             </div>
             <div class="design-links">
-              <a class="cc-link github-repo-link" href="https://github.com/devnomad-byte/codant" data-github-repo="codant">
+              <a class="cc-link github-repo-link" href="https://github.com/devnomad-byte/codant">
                 <svg width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/github-mark.svg#github-mark"></use></svg>
-                <span>产品仓库 →</span><span data-github-star-count hidden></span>
+                <span>产品仓库 →</span><span data-github-star-count="codant" hidden></span>
               </a>
               <a class="cc-link" href="docs/project/source-code.html">阅读 Codant 源码导读 →</a>
             </div>
@@ -500,9 +497,9 @@
               <h3>官网项目</h3>
               <p>在官网仓库跟进站点改动，反馈文档、链接或演示页面的问题。</p>
             </div>
-            <a class="cc-link github-repo-link" href="https://github.com/devnomad-byte/codant-site" data-github-repo="codant-site">
+            <a class="cc-link github-repo-link" href="https://github.com/devnomad-byte/codant-site">
               <svg width="16" height="16" aria-hidden="true" focusable="false"><use href="assets/github-mark.svg#github-mark"></use></svg>
-              <span>查看官网仓库 →</span><span data-github-star-count hidden></span>
+              <span>查看官网仓库 →</span><span data-github-star-count="codant-site" hidden></span>
             </a>
           </div>
         </div>
@@ -553,6 +550,5 @@
   <script src="js/caste-foundry.js?v=6" defer></script>
   <script src="js/hunt-stage.js?v=3" defer></script>
   <script src="js/main.js?v=8" defer></script>
-  <script src="js/github-stars.js" defer></script>
 </body>
 </html>

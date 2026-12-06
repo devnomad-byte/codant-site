@@ -12,7 +12,7 @@ Ant colonies inspired the way the agents collaborate. Codant keeps work on a sha
 
 ## Source license and preview access {#license}
 
-Codant uses the **Apache License 2.0**. The project's purpose describes how its maintainer runs the project. For code released under Apache-2.0, use, modification, and distribution are governed by the license text. The third-party notices list the licenses of bundled components. [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) · [Codant third-party notices](https://github.com/devnomad-byte/codant/blob/HEAD/THIRD_PARTY_NOTICES.md)
+Codant uses the **Apache License 2.0**. The project's purpose describes how its maintainer runs the project. For code released under Apache-2.0, use, modification, and distribution are governed by the license text. The third-party notices list the licenses of bundled components. [License text](../../codant-license.txt) · [Codant third-party notices](https://github.com/devnomad-byte/codant/blob/HEAD/THIRD_PARTY_NOTICES.md)
 
 The product repository hosts the source and tracks releases. The `v0.0.1` preview provides Windows x64 and Linux x64 installers. Use the checksum on the release page to verify your download. When a page describes development code, check the behavior and negotiated capabilities of your actual installation before integrating. [Installation and checksums](../guide/quickstart#install) · [Initialization reference](../reference/initialize)
 

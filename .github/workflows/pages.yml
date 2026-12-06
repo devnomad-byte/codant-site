@@ -36,6 +36,7 @@ jobs:
       - name: Build the bilingual site
         env:
           CODANT_SITE_PREFIX: ${{ steps.pages.outputs.base_path }}
+          CODANT_SITE_GITHUB_TOKEN: ${{ github.token }}
         run: npm run build
       - name: Upload the static website
         uses: actions/upload-pages-artifact@v4

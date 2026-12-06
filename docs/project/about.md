@@ -12,7 +12,7 @@
 
 ## 源码许可与预览范围 {#license}
 
-Codant 源码使用 **Apache License 2.0**。项目的开发目的描述维护者如何运营这个个人作品。已按 Apache-2.0 授权发布的代码，其使用、修改和分发以许可证正文为准。随包的第三方组件及其许可见第三方许可说明。[Apache License 2.0 正文](https://www.apache.org/licenses/LICENSE-2.0) · [Codant 第三方许可说明](https://github.com/devnomad-byte/codant/blob/HEAD/THIRD_PARTY_NOTICES.md)
+Codant 源码使用 **Apache License 2.0**。项目的开发目的描述维护者如何运营这个个人作品。已按 Apache-2.0 授权发布的代码，其使用、修改和分发以许可证正文为准。随包的第三方组件及其许可见第三方许可说明。[许可证正文](../codant-license.txt) · [Codant 第三方许可说明](https://github.com/devnomad-byte/codant/blob/HEAD/THIRD_PARTY_NOTICES.md)
 
 产品仓库用于查阅源码和跟踪版本。`v0.0.1` 预览提供 Windows x64 和 Linux x64 安装包，安装前可以用发行页提供的校验值检查下载文件。文档中引用开发源码的功能，接入时请以实际安装版本的行为和协商能力为准。[安装与校验](../guide/quickstart#install) · [初始化参考](../reference/initialize)
 

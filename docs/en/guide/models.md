@@ -32,7 +32,7 @@ For an OpenAI Chat Completions-compatible endpoint, declare the provider and mod
 ```toml
 [providers.my-vendor]
 type = "openai-chat-completions"
-base_url = "https://api.example.com/v1"
+base_url = "YOUR_PROVIDER_BASE_URL"
 api_key_env = "MY_VENDOR_KEY"
 
 [models.my-model]
